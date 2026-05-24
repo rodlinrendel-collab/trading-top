@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TradingTop</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0a0b14;--bg2:#0f1020;--bg3:#141528;--bg4:#1a1c35;--bg5:#1f2240;
+  --card-bg:#13152a;--purple:#7c3aed;--purple2:#9d5cff;--purple3:#6025c7;
+  --blue:#2979ff;--blue2:#448aff;--teal:#00e5c3;--green:#00c896;
+  --red:#ff3d6b;--gold:#ffd166;--text0:#f0eeff;--text1:#8b8fba;
+  --text2:#4a4e78;--border:rgba(124,58,237,0.18);--border2:rgba(124,58,237,0.35);
+  --fn:'DM Sans',sans-serif;--fnm:'DM Mono',monospace;--r:14px;
+  --phone-w:390px;--phone-h:844px;
+}
+html,body{width:100%;min-height:100vh;background:#000;display:flex;align-items:center;justify-content:center;font-family:var(--fn);overflow:hidden;}
+.phone-wrap{width:var(--phone-w);height:var(--phone-h);background:var(--bg);border-radius:48px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #111,0 0 0 12px #222,0 0 80px rgba(124,58,237,0.3),0 40px 100px rgba(0,0,0,0.8);display:flex;flex-direction:column;}
+.phone-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(124,58,237,0.12) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 80%,rgba(41,121,255,0.08) 0%,transparent 60%);pointer-events:none;z-index:0;}
+.notch{position:absolute;left:50%;transform:translateX(-50%);width:120px;height:28px;background:#000;border-radius:0 0 18px 18px;top:0;}
+.status-bar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 24px 6px;flex-shrink:0;}
+.status-time{font-size:15px;font-weight:600;color:var(--text0);}
+.status-icons{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text0);}
+.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;z-index:1;scrollbar-width:none;padding-bottom:4px;}
+.scroll-area::-webkit-scrollbar{display:none;}
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 12px;flex-shrink:0;}
+.menu-btn{width:36px;height:36px;display:flex;flex-direction:column;justify-content:center;gap:5px;cursor:pointer;}
+.menu-btn span{display:block;height:2px;border-radius:2px;background:var(--text1);}
+.menu-btn span:nth-child(1){width:20px;}
+.menu-btn span:nth-child(2){width:14px;}
+.upgrade-btn{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:none;padding:9px 24px;border-radius:20px;font-size:14px;font-weight:600;font-family:var(--fn);cursor:pointer;box-shadow:0 4px 20px rgba(124,58,237,0.45);}
+.filter-btn{width:36px;height:36px;background:var(--bg4);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;}
+.pills-section{padding:0 16px 14px;}
+.pills-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.asset-pill{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:30px;padding:10px 14px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;}
+.asset-pill.active{border-color:var(--purple2);background:rgba(124,58,237,0.12);box-shadow:0 0 16px rgba(124,58,237,0.25);}
+.pill-icon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:var(--bg5);}
+.pill-name{font-size:13px;font-weight:600;color:var(--text0);}
+.action-row{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 16px 14px;}
+.signal-quick-btn{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;padding:10px 20px;border-radius:22px;font-size:13px;font-weight:600;font-family:var(--fn);cursor:pointer;box-shadow:0 4px 16px rgba(41,121,255,0.35);}
+.eye-btn{width:40px;height:40px;background:linear-gradient(135deg,var(--purple3),var(--purple));border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;box-shadow:0 4px 16px rgba(124,58,237,0.4);flex-shrink:0;}
+.signal-section{padding:0 16px 14px;}
+.signal-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:0 4px 30px rgba(0,0,0,0.4);}
+.card-header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.card-logo{width:36px;height:36px;background:linear-gradient(135deg,var(--purple3),var(--blue));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 14px rgba(124,58,237,0.4);flex-shrink:0;}
+.card-brand{font-size:15px;font-weight:700;color:var(--text0);}
+.tz-row{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.tz-label{font-size:12px;color:var(--text1);}
+.tz-val{font-size:12px;color:var(--blue2);display:flex;align-items:center;gap:4px;}
+.tz-val::after{content:'›';font-size:14px;}
+.direction-banner{margin:12px 16px 6px;text-align:center;padding:8px 16px;border-radius:8px;font-size:15px;font-weight:700;}
+.direction-banner.sell{background:linear-gradient(90deg,rgba(255,61,107,0.25),rgba(255,61,107,0.08));border:1px solid rgba(255,61,107,0.3);color:var(--text0);}
+.direction-banner.buy{background:linear-gradient(90deg,rgba(0,200,150,0.25),rgba(0,200,150,0.08));border:1px solid rgba(0,200,150,0.3);color:var(--text0);}
+.direction-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;animation:dpulse 1.5s infinite;}
+.direction-dot.sell{background:var(--red);}
+.direction-dot.buy{background:var(--green);}
+@keyframes dpulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.update-time{text-align:center;padding:4px 16px 10px;font-size:12px;font-weight:500;color:var(--gold);font-style:italic;font-family:var(--fnm);}
+.price-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px 12px 14px;}
+.price-box{background:var(--bg4);border-radius:8px;padding:9px 6px;text-align:center;border:1px solid transparent;cursor:pointer;}
+.price-box.sell-box{border-color:rgba(255,61,107,0.2);}
+.price-box.tp-box{border-color:rgba(0,200,150,0.15);}
+.price-box.sl-box{border-color:rgba(255,61,107,0.4);background:rgba(255,61,107,0.08);}
+.price-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px;font-family:var(--fnm);margin-bottom:4px;}
+.price-box.sell-box .price-label{color:#ff8fa3;}
+.price-box.tp-box .price-label{color:#4dd9c0;}
+.price-box.sl-box .price-label{color:var(--red);}
+.price-val{font-size:13px;font-weight:700;color:var(--text0);font-family:var(--fnm);letter-spacing:-0.3px;}
+.confidence-wrap{margin:0 12px 14px;}
+.conf-bar-bg{height:28px;border-radius:8px;background:var(--bg5);overflow:hidden;position:relative;border:1px solid rgba(255,255,255,0.06);}
+.conf-bar-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--blue2),var(--teal));border-radius:inherit;position:relative;transition:width 1s cubic-bezier(0.34,1.56,0.64,1);}
+.conf-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:#fff;z-index:2;text-shadow:0 1px 4px rgba(0,0,0,0.5);font-family:var(--fnm);white-space:nowrap;}
+.chat-drawer{position:absolute;bottom:60px;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);border-radius:20px 20px 0 0;transition:transform 0.35s cubic-bezier(0.34,1.2,0.64,1);transform:translateY(100%);z-index:20;max-height:320px;}
+.chat-drawer.open{transform:translateY(0);}
+.drawer-handle{width:36px;height:4px;border-radius:2px;background:var(--bg5);margin:10px auto 12px;cursor:pointer;}
+.chat-messages{padding:0 16px 12px;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scrollbar-width:none;}
+.chat-messages::-webkit-scrollbar{display:none;}
+.msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5;}
+.msg.bot{background:var(--bg4);border:1px solid var(--border);color:var(--text0);align-self:flex-start;border-bottom-left-radius:4px;}
+.msg.user{background:linear-gradient(135deg,var(--purple3),var(--purple));color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+.msg-time{font-size:10px;color:var(--text2);margin-top:3px;font-family:var(--fnm);}
+.typing-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--purple2);margin:0 2px;animation:typing 1.2s infinite;}
+.typing-dot:nth-child(2){animation-delay:0.2s;}
+.typing-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes typing{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+.pull-toggle{display:flex;justify-content:center;padding:6px 0;cursor:pointer;}
+.pull-icon{width:32px;height:32px;background:var(--bg3);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text1);}
+.chat-bar{display:flex;align-items:center;gap:10px;padding:8px 16px 10px;background:var(--bg);border-top:1px solid rgba(255,255,255,0.04);position:relative;z-index:5;flex-shrink:0;}
+.chat-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:22px;padding:10px 16px;color:var(--text0);font-family:var(--fn);font-size:13px;outline:none;}
+.chat-input::placeholder{color:var(--text2);}
+.chat-input:focus{border-color:var(--purple2);}
+.send-btn{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:none;padding:10px 18px;border-radius:22px;font-size:13px;font-weight:600;font-family:var(--fn);cursor:pointer;box-shadow:0 4px 14px rgba(124,58,237,0.4);flex-shrink:0;}
+.bottom-nav{display:flex;align-items:center;justify-content:space-around;padding:6px 0 14px;background:var(--bg2);border-top:1px solid rgba(255,255,255,0.05);position:relative;z-index:10;flex-shrink:0;}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 10px;cursor:pointer;background:none;border:none;font-family:var(--fn);font-size:10px;color:var(--text2);}
+.nav-btn.active{color:var(--purple2);}
+.nav-icon{font-size:20px;}
+.ai-btn{width:48px;height:48px;background:linear-gradient(135deg,var(--purple),var(--blue));border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 0 0 4px rgba(124,58,237,0.2),0 4px 20px rgba(124,58,237,0.5);font-family:var(--fn);margin-top:-14px;}
+.ai-btn-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.ai-label{font-size:10px;color:var(--purple2);}
+.page{display:none;}
+.page.active{display:block;}
+.wl-header{padding:12px 16px 8px;font-size:17px;font-weight:700;color:var(--text0);}
+.wl-subhead{padding:0 16px 12px;font-size:11px;color:var(--text2);font-family:var(--fnm);text-transform:uppercase;letter-spacing:1px;}
+.wl-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer;}
+.wl-icon{width:38px;height:38px;border-radius:12px;background:var(--bg4);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.wl-info{flex:1;}
+.wl-name{font-size:13px;font-weight:600;color:var(--text0);}
+.wl-type{font-size:10px;color:var(--text2);font-family:var(--fnm);text-transform:uppercase;margin-top:2px;}
+.wl-right{text-align:right;}
+.wl-price{font-size:13px;font-weight:700;color:var(--text0);font-family:var(--fnm);}
+.wl-chg{font-size:11px;font-family:var(--fnm);font-weight:600;}
+.wl-chg.up{color:var(--teal);}
+.wl-chg.dn{color:var(--red);}
+.wl-sig{padding:3px 8px;border-radius:5px;font-size:9px;font-weight:700;font-family:var(--fnm);text-transform:uppercase;}
+.wl-sig.buy{background:rgba(0,200,150,0.12);color:var(--green);border:1px solid rgba(0,200,150,0.2);}
+.wl-sig.sell{background:rgba(255,61,107,0.12);color:var(--red);border:1px solid rgba(255,61,107,0.2);}
+.chart-page-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;}
+.chart-asset-name{font-size:18px;font-weight:700;color:var(--text0);}
+.chart-price-big{font-size:26px;font-weight:700;color:var(--text0);font-family:var(--fnm);letter-spacing:-1px;}
+.chart-chg-big{font-size:13px;font-weight:600;font-family:var(--fnm);}
+.chart-chg-big.up{color:var(--teal);}
+.chart-svg-wrap{padding:0 8px;margin-bottom:12px;}
+.chart-tf-row{display:flex;gap:4px;padding:0 16px 12px;overflow-x:auto;scrollbar-width:none;}
+.chart-tf-row::-webkit-scrollbar{display:none;}
+.tf-pill{padding:5px 14px;border-radius:14px;background:var(--bg3);border:1px solid var(--border);font-size:11px;color:var(--text1);cursor:pointer;white-space:nowrap;font-family:var(--fnm);}
+.tf-pill.active{background:var(--purple);border-color:var(--purple);color:#fff;}
+.profile-avatar{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--purple3),var(--blue));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;margin:20px auto 8px;box-shadow:0 0 0 4px rgba(124,58,237,0.2),0 0 24px rgba(124,58,237,0.4);}
+.profile-name{text-align:center;font-size:16px;font-weight:700;color:var(--text0);margin-bottom:3px;}
+.profile-plan{text-align:center;font-size:11px;font-family:var(--fnm);color:var(--purple2);letter-spacing:1px;text-transform:uppercase;margin-bottom:20px;}
+.profile-stat-row{display:flex;justify-content:space-around;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);margin:0 16px 16px;padding:14px;}
+.pstat{text-align:center;}
+.pstat-val{font-size:18px;font-weight:700;color:var(--text0);font-family:var(--fnm);}
+.pstat-label{font-size:10px;color:var(--text2);margin-top:2px;text-transform:uppercase;letter-spacing:0.5px;}
+.profile-menu-item{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer;}
+.pm-icon{width:34px;height:34px;border-radius:10px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.pm-label{font-size:13px;font-weight:500;color:var(--text0);flex:1;}
+.pm-arrow{color:var(--text2);font-size:14px;}
+.toast-msg{position:absolute;top:80px;left:16px;right:16px;background:var(--bg4);border:1px solid var(--purple2);border-radius:var(--r);padding:12px 16px;font-size:13px;color:var(--text0);box-shadow:0 8px 24px rgba(0,0,0,0.5);z-index:50;display:none;}
+@media(max-width:390px){.phone-wrap{border-radius:0;box-shadow:none;width:100vw;height:100vh;}}
+</style>
+</head>
+<body>
+<div class="phone-wrap" id="phoneWrap">
+  <div class="notch"></div>
+  <div class="status-bar">
+    <span class="status-time" id="statusTime">5:08</span>
+    <div class="status-icons"><span>●●●</span><span>WiFi</span><span>63%</span></div>
+  </div>
+  <div class="toast-msg" id="toastMsg"></div>
+  <div class="page active" id="pageHome">
+    <div class="top-bar">
+      <div class="menu-btn" onclick="showToast('📋 Menu')"><span></span><span></span></div>
+      <button class="upgrade-btn" onclick="showToast('⭐ Upgrade PRO!')">Upgrade Now</button>
+      <div class="filter-btn" onclick="showToast('🔧 Filtre')">⚙</div>
+    </div>
+    <div class="scroll-area">
+      <div class="pills-section">
+        <div class="pills-grid" id="pillsGrid"></div>
+      </div>
+      <div class="action-row">
+        <button class="signal-quick-btn" id="quickSignalBtn">Short XAUUSD</button>
+        <button class="eye-btn" onclick="cycleSignal()">👁</button>
+      </div>
+      <div class="signal-section">
+        <div class="signal-card">
+          <div class="card-header">
+            <div class="card-logo">👁</div>
+            <span class="card-brand">TradingTop</span>
+          </div>
+          <div class="tz-row">
+            <span class="tz-label">Time Zone</span>
+            <span class="tz-val">[Asia/Shanghai, UTC+8]</span>
+          </div>
+          <div class="direction-banner sell" id="dirBanner">
+            <span class="direction-dot sell" id="dirDot"></span>
+            <span id="dirText">Direction : Sell</span>
+          </div>
+          <div class="update-time" id="updateTime">Update:(UTC+8) 10:27 16-03-2026</div>
+          <div class="price-grid" id="priceGrid">
+            <div class="price-box sell-box"><div class="price-label">Sell</div><div class="price-val" id="pSell">5026.77</div></div>
+            <div class="price-box tp-box"><div class="price-label">TP1</div><div class="price-val" id="pTp1">4998.90</div></div>
+            <div class="price-box tp-box"><div class="price-label">TP2</div><div class="price-val" id="pTp2">4983.26</div></div>
+            <div class="price-box sl-box"><div class="price-label" style="color:var(--red)">SL</div><div class="price-val" id="pSl">5052.47</div></div>
+          </div>
+          <div class="confidence-wrap">
+            <div class="conf-bar-bg">
+              <div class="conf-bar-fill" id="confBar" style="width:72.8%"></div>
+              <span class="conf-label" id="confLabel">Confidence: 72.8%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pull-toggle" onclick="toggleChat()">
+        <div class="pull-icon" id="pullIcon">∧</div>
+      </div>
+    </div>
+    <div class="chat-drawer" id="chatDrawer">
+      <div class="drawer-handle" onclick="toggleChat()"></div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg bot">Bonjou! Mwen se asistan AI TradingTop. Ki kesyon ou gen?<div class="msg-time">10:27</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="page" id="pageWatchlist">
+    <div class="wl-header">Watchlist</div>
+    <div class="wl-subhead">// AKTIF · AN TAN REYEL</div>
+    <div id="watchlistBody"></div>
+  </div>
+  <div class="page" id="pageChart">
+    <div class="chart-page-header">
+      <div>
+        <div class="chart-asset-name">XAUUSD</div>
+        <div style="display:flex;align-items:baseline;gap:8px">
+          <div class="chart-price-big">2,358.42</div>
+          <div class="chart-chg-big up">+0.62%</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <span class="wl-sig buy" style="font-size:11px;padding:5px 12px">BUY</span>
+        <div style="font-size:10px;color:var(--text2);margin-top:4px;font-family:var(--fnm)">Short Term</div>
+      </div>
+    </div>
+    <div class="chart-tf-row">
+      <div class="tf-pill active">1M</div><div class="tf-pill">5M</div>
+      <div class="tf-pill">15M</div><div class="tf-pill">1H</div>
+      <div class="tf-pill">4H</div><div class="tf-pill">1D</div><div class="tf-pill">1W</div>
+    </div>
+    <div class="chart-svg-wrap">
+      <svg viewBox="0 0 358 180" width="100%" fill="none">
+        <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7c3aed" stop-opacity="0.3"/><stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/></linearGradient></defs>
+        <line x1="0" y1="45" x2="358" y2="45" stroke="rgba(124,58,237,0.08)" stroke-width="1"/>
+        <line x1="0" y1="90" x2="358" y2="90" stroke="rgba(124,58,237,0.08)" stroke-width="1"/>
+        <line x1="0" y1="135" x2="358" y2="135" stroke="rgba(124,58,237,0.08)" stroke-width="1"/>
+        <path d="M0,155 C20,140 40,120 65,115 C90,110 105,125 130,105 C155,85 170,90 195,70 C220,50 240,60 265,40 C285,25 310,30 335,15 L358,12 L358,180 L0,180 Z" fill="url(#cg)"/>
+        <path d="M0,155 C20,140 40,120 65,115 C90,110 105,125 130,105 C155,85 170,90 195,70 C220,50 240,60 265,40 C285,25 310,30 335,15 L358,12" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="65" cy="115" r="4" fill="#00c896"/><circle cx="195" cy="70" r="4" fill="#00c896"/><circle cx="335" cy="15" r="4" fill="#00c896"/>
+        <circle cx="130" cy="105" r="4" fill="#ff3d6b"/><circle cx="265" cy="40" r="4" fill="#ff3d6b"/>
+      </svg>
+    </div>
+    <div style="margin:0 16px">
+      <div class="signal-card">
+        <div class="card-header"><div class="card-logo">👁</div><span class="card-brand">Siyal — XAUUSD</span></div>
+        <div class="price-grid">
+          <div class="price-box sell-box"><div class="price-label">Buy</div><div class="price-val">2,345</div></div>
+          <div class="price-box tp-box"><div class="price-label">TP1</div><div class="price-val">2,370</div></div>
+          <div class="price-box tp-box"><div class="price-label">TP2</div><div class="price-val">2,390</div></div>
+          <div class="price-box sl-box"><div class="price-label" style="color:var(--red)">SL</div><div class="price-val">2,320</div></div>
+        </div>
+        <div class="confidence-wrap"><div class="conf-bar-bg"><div class="conf-bar-fill" style="width:81%"></div><span class="conf-label">Confidence: 81.0%</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="page" id="pageProfile">
+    <div class="profile-avatar">G</div>
+    <div class="profile-name">Guest User</div>
+    <div class="profile-plan">FREE PLAN</div>
+    <div class="profile-stat-row">
+      <div class="pstat"><div class="pstat-val">20</div><div class="pstat-label">Siyal</div></div>
+      <div class="pstat"><div class="pstat-val">78%</div><div class="pstat-label">Presizyon</div></div>
+      <div class="pstat"><div class="pstat-val">14</div><div class="pstat-label">BUY</div></div>
+      <div class="pstat"><div class="pstat-val">6</div><div class="pstat-label">SELL</div></div>
+    </div>
+    <div class="profile-menu-item" onclick="showToast('⭐ Upgrade PRO')"><div class="pm-icon">⭐</div><div class="pm-label">Upgrade nan PRO</div><span class="pm-arrow">›</span></div>
+    <div class="profile-menu-item" onclick="showToast('🔔 Notifikasyon')"><div class="pm-icon">🔔</div><div class="pm-label">Notifikasyon</div><span class="pm-arrow">›</span></div>
+    <div class="profile-menu-item" onclick="showToast('🌍 Lang')"><div class="pm-icon">🌍</div><div class="pm-label">Lang</div><span class="pm-arrow">›</span></div>
+    <div class="profile-menu-item" onclick="showToast('🔐 Sekirite')"><div class="pm-icon">🔐</div><div class="pm-label">Sekirite</div><span class="pm-arrow">›</span></div>
+  </div>
+  <div class="chat-bar">
+    <input type="text" class="chat-input" id="chatInput" placeholder="Please enter your question">
+    <button class="send-btn" onclick="sendMsg()">Sending</button>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-btn" id="navWatchlist" onclick="switchPage('Watchlist')"><span class="nav-icon">⊞</span>Watchlist</button>
+    <button class="nav-btn" id="navChart" onclick="switchPage('Chart')"><span class="nav-icon">📊</span>Chart</button>
+    <div class="ai-btn-wrap"><button class="ai-btn" onclick="switchPage('Home')">AI</button><span class="ai-label">AI</span></div>
+    <button class="nav-btn" id="navChat" onclick="switchPage('Chat')"><span class="nav-icon">💬</span>Chat</button>
+    <button class="nav-btn" id="navProfile" onclick="switchPage('Profile')"><span class="nav-icon">👤</span>Profile</button>
+  </div>
+</div>
+<script>
+'use strict';
+const ASSETS=[
+  {name:'EURUSD',type:'Forex',price:1.0824,change:+0.08,signals:{short:'buy'},icon:'💱'},
+  {name:'GBPUSD',type:'Forex',price:1.2731,change:-0.12,signals:{short:'sell'},icon:'💷'},
+  {name:'USDJPY',type:'Forex',price:155.73,change:+0.22,signals:{short:'buy'},icon:'💴'},
+  {name:'ETHUSDT',type:'Crypto',price:3215.8,change:+3.42,signals:{short:'buy'},icon:'🪙'},
+  {name:'UNIUSDT',type:'Crypto',price:8.42,change:+1.87,signals:{short:'buy'},icon:'🦄'},
+  {name:'XAUUSD',type:'Forex',price:2358.42,change:+0.62,signals:{short:'buy'},icon:'🥇'},
+  {name:'BTCUSDT',type:'Crypto',price:67842.5,change:+2.15,signals:{short:'buy'},icon:'₿'},
+  {name:'NVDA.US',type:'Stock',price:124.67,change:+2.89,signals:{short:'buy'},icon:'📊'},
+  {name:'NAS100',type:'Indices',price:20842.6,change:+0.55,signals:{short:'buy'},icon:'📈'},
+  {name:'USOIL',type:'Commodity',price:82.17,change:+1.05,signals:{short:'buy'},icon:'🛢️'},
+];
+const SIGNALS=[
+  {asset:'XAUUSD',dir:'Sell',sell:5026.77,tp1:4998.90,tp2:4983.26,sl:5052.47,conf:72.8,ts:'10:27 16-03-2026'},
+  {asset:'BTCUSDT',dir:'Buy',sell:67500,tp1:68500,tp2:69200,sl:66800,conf:81.2,ts:'10:45 16-03-2026'},
+  {asset:'EURUSD',dir:'Buy',sell:1.0810,tp1:1.0860,tp2:1.0900,sl:1.0780,conf:68.5,ts:'11:02 16-03-2026'},
+  {asset:'NVDA.US',dir:'Sell',sell:125.5,tp1:122.0,tp2:119.5,sl:127.0,conf:74.1,ts:'11:15 16-03-2026'},
+];
+let curSigIdx=0,chatOpen=false;
+function startClock(){
+  function tick(){const el=document.getElementById('statusTime');if(el){const t=new Date();el.textContent=t.getHours().toString().padStart(2,'0')+':'+t.getMinutes().toString().padStart(2,'0');}}
+  tick();setInterval(tick,10000);
+}
+function buildPills(){
+  const grid=document.getElementById('pillsGrid');if(!grid)return;
+  ASSETS.slice(0,5).forEach(a=>{
+    const d=document.createElement('div');d.className='asset-pill';
+    d.innerHTML='<div class="pill-icon">'+a.icon+'</div><span class="pill-name">'+a.name+'</span>';
+    d.addEventListener('click',()=>{document.querySelectorAll('.asset-pill').forEach(p=>p.classList.remove('active'));d.classList.add('active');showToast('📡 '+a.name+': '+(a.change>=0?'+':'')+a.change.toFixed(2)+'%');});
+    grid.appendChild(d);
+  });
+}
+function renderSignalCard(idx){
+  const s=SIGNALS[idx%SIGNALS.length];const isSell=s.dir==='Sell';
+  const banner=document.getElementById('dirBanner');
+  if(banner)banner.className='direction-banner '+(isSell?'sell':'buy');
+  const dot=document.getElementById('dirDot');if(dot)dot.className='direction-dot '+(isSell?'sell':'buy');
+  const txt=document.getElementById('dirText');if(txt)txt.textContent='Direction : '+s.dir;
+  const qBtn=document.getElementById('quickSignalBtn');if(qBtn)qBtn.textContent=(isSell?'Short':'Long')+' '+s.asset;
+  const ut=document.getElementById('updateTime');if(ut)ut.textContent='Update:(UTC+8) '+s.ts;
+  const box=document.getElementById('priceGrid');
+  if(box){
+    box.children[0].querySelector('.price-label').textContent=isSell?'Sell':'Buy';
+    box.children[0].className='price-box '+(isSell?'sell-box':'tp-box');
+    document.getElementById('pSell').textContent=s.sell.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    document.getElementById('pTp1').textContent=s.tp1.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    document.getElementById('pTp2').textContent=s.tp2.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    document.getElementById('pSl').textContent=s.sl.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  const bar=document.getElementById('confBar');if(bar)bar.style.width=s.conf+'%';
+  const cl=document.getElementById('confLabel');if(cl)cl.textContent='Confidence: '+s.conf+'%';
+}
+function cycleSignal(){curSigIdx=(curSigIdx+1)%SIGNALS.length;renderSignalCard(curSigIdx);showToast('🔄 '+SIGNALS[curSigIdx].asset);}
+function buildWatchlist(){
+  const body=document.getElementById('watchlistBody');if(!body)return;
+  ASSETS.forEach(a=>{
+    const up=a.change>=0;const sig=a.signals.short;
+    const px=a.price>=1000?a.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):a.price>=10?a.price.toFixed(2):a.price.toFixed(4);
+    const item=document.createElement('div');item.className='wl-item';
+    item.innerHTML='<div class="wl-icon">'+a.icon+'</div><div class="wl-info"><div class="wl-name">'+a.name+'</div><div class="wl-type">'+a.type+'</div></div><div class="wl-right"><div class="wl-price">'+px+'</div><div class="wl-chg '+(up?'up':'dn')+'">'+(up?'+':'')+a.change.toFixed(2)+'%</div></div><span class="wl-sig '+sig+'" style="margin-left:8px">'+sig.toUpperCase()+'</span>';
+    item.addEventListener('click',()=>showToast('📡 '+a.name+': '+sig.toUpperCase()+' · '+px));
+    body.appendChild(item);
+  });
+}
+function toggleChat(){
+  chatOpen=!chatOpen;
+  const drawer=document.getElementById('chatDrawer');if(drawer)drawer.classList.toggle('open',chatOpen);
+  const icon=document.getElementById('pullIcon');if(icon)icon.textContent=chatOpen?'∨':'∧';
+}
+const BOT=['XAUUSD siyal SELL aktif, konfyans 72.8%. Antre 5026.77, TP1: 4998.90.','Pa riske plis ke 2% pè trad — jesyon risk esansyèl!','BTCUSDT montre momentum pozitif. BUY 81.2% konfyans.','TP = Take Profit, SL = Stop Loss. Toujou itilize SL!'];
+let botIdx=0;
+function sendMsg(){
+  const inp=document.getElementById('chatInput');const msgs=document.getElementById('chatMessages');
+  if(!inp||!msgs||!inp.value.trim())return;
+  const txt=inp.value.trim();inp.value='';
+  const t=new Date().toLocaleTimeString('fr-HT',{hour:'2-digit',minute:'2-digit'});
+  const u=document.createElement('div');u.className='msg user';u.innerHTML=txt+'<div class="msg-time">'+t+'</div>';msgs.appendChild(u);
+  const typing=document.createElement('div');typing.className='msg bot';typing.innerHTML='<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';msgs.appendChild(typing);
+  msgs.scrollTop=msgs.scrollHeight;if(!chatOpen)toggleChat();
+  setTimeout(()=>{typing.remove();const b=document.createElement('div');b.className='msg bot';const bt=new Date().toLocaleTimeString('fr-HT',{hour:'2-digit',minute:'2-digit'});b.innerHTML=BOT[botIdx++%BOT.length]+'<div class="msg-time">'+bt+'</div>';msgs.appendChild(b);msgs.scrollTop=msgs.scrollHeight;},1200);
+}
+document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
+function switchPage(page){
+  const pages={'Home':'pageHome','Watchlist':'pageWatchlist','Chart':'pageChart','Profile':'pageProfile','Chat':'pageHome'};
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById(pages[page]||'pageHome');if(el)el.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const navMap={'Watchlist':'navWatchlist','Chart':'navChart','Chat':'navChat','Profile':'navProfile'};
+  if(navMap[page]){const nb=document.getElementById(navMap[page]);if(nb)nb.classList.add('active');}
+  if(page==='Chat')toggleChat();
+}
+let toastTimer=null;
+function showToast(msg){
+  const el=document.getElementById('toastMsg');if(!el)return;
+  if(toastTimer)clearTimeout(toastTimer);
+  el.textContent=msg;el.style.display='block';
+  toastTimer=setTimeout(()=>{el.style.display='none';},2800);
+}
+document.querySelectorAll('.tf-pill').forEach(p=>{p.addEventListener('click',function(){document.querySelectorAll('.tf-pill').forEach(x=>x.classList.remove('active'));this.classList.add('active');showToast('📊 Timeframe: '+this.textContent);});});
+startClock();buildPills();renderSignalCard(0);buildWatchlist();
+const fp=document.querySelector('.asset-pill');if(fp)fp.classList.add('active');
+</script>
+</body>
+</html>
